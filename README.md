@@ -3,8 +3,8 @@
 Reusable playing-card rendering for React Native card games: card faces, backs, court figures,
 suit pips, and a full-colour illustrated "decorated" art pack, plus the shared card/suit/rank
 vocabulary (including jokers) and a card-size layout context. Extracted from
-[Solitaire](https://github.com/jayrdeaton)'s own card-rendering layer so a second card game can
-reuse it without depending on Solitaire itself.
+[CardTastic](https://games.infinitetoken.com/cardtastic/)'s own card-rendering layer so another card
+game can reuse it without depending on CardTastic itself.
 
 ## What it does
 

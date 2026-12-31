@@ -51,7 +51,11 @@ describe('CardFace draws with the same inks', () => {
       const { toJSON } = await render(<CardFace card={{ id: `${suit}-7-0`, suit, rank: 7, faceUp: true }} colors={colors} width={64} height={93} cardStyle={cardStyle} invertDarkModeColors={invertDarkModeColors} />)
       const root = toJSON() as unknown as Node
       expect((root.props.style as { backgroundColor: string }).backgroundColor).toBe(cardFaceColor(colors, invertDarkModeColors))
-      const fills = new Set(all(root).filter((n) => n.type === 'Path' && typeof n.props.fill === 'string').map((n) => n.props.fill))
+      const fills = new Set(
+        all(root)
+          .filter((n) => n.type === 'Path' && typeof n.props.fill === 'string')
+          .map((n) => n.props.fill)
+      )
       expect(fills).toContain(suitInk(suit, colors, { cardStyle, invertDarkModeColors }))
     }
   })

@@ -9,9 +9,9 @@ backs, court figures, suit pips, and a full-colour illustrated "decorated" art p
 shared card/suit/rank vocabulary (including jokers) and a card-size layout context.
 
 Published under the `tastic` npm org - game-specific rendering, as opposed to `@rific`'s generic
-React Native tooling. Extracted from [Solitaire](https://github.com/jayrdeaton)'s own
-`src/components/cards/` layer so a second card game can reuse the same card rendering without
-depending on Solitaire itself or duplicating its (sizeable) generated SVG art data. This package
+React Native tooling. Extracted from CardTastic's own `src/components/cards/` layer (the app was
+called Solitaire then, as the notes below do) so another card game can reuse the same card rendering
+without depending on CardTastic itself or duplicating its (sizeable) generated SVG art data. This package
 owns no game rules, no table/theme palette, and no board layout - just a card's own rendering and
 the card/suit/rank vocabulary every game needs to describe one.
 
