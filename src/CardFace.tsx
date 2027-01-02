@@ -1,7 +1,6 @@
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 
-import { CourtRank } from './artwork/court'
 import { DecoratedPackColors } from './artwork/decoratedCustom/colors'
 import { tarotInk } from './artwork/tarotPips'
 import { BigRankGlyph } from './BigRankGlyph'
@@ -14,20 +13,7 @@ import { cardFaceColor, CardStyle, suitInk } from './faceInk'
 import { RANK_SVG_LEFT_FRACTION, RankGlyph } from './RankGlyph'
 import { RankGlyphLabel } from './rankGlyphs'
 import { SuitPip } from './SuitPip'
-import { Card, Rank, rankLabel } from './types'
-
-function courtRankFor(rank: Rank): CourtRank | null {
-  switch (rank) {
-    case 11:
-      return 'jack'
-    case 12:
-      return 'queen'
-    case 13:
-      return 'king'
-    default:
-      return null
-  }
-}
+import { Card, courtRankFor, rankLabel } from './types'
 
 interface CardFaceProps {
   card: Card

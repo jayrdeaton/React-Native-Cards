@@ -1,6 +1,8 @@
-// Regenerates src/artwork/decoratedCustom/{spades,hearts,diamonds,clubs,index}.ts, the full-colour
-// "decorated" card faces, from the vendored SVG-cards sheet (scripts/svg-cards/svg-cards.svg,
-// LGPL-2.1 - see src/artwork/NOTICE.md and LICENSE).
+// Regenerates src/artwork/decoratedCustom/{spades,hearts,diamonds,clubs,index}.ts (Ace to 10) and
+// {jack,queen,king}.ts (each in all four suits), the full-colour "decorated" card faces, from the
+// vendored SVG-cards sheet (scripts/svg-cards/svg-cards.svg, LGPL-2.1 - see src/artwork/NOTICE.md and
+// LICENSE). The courts have files of their own because they're ten times the size of the rest
+// together, and the web loads them only when one is drawn (see src/courtArt.web.ts).
 //
 //   node scripts/generate-card-artwork.mjs           # rewrite the files
 //   node scripts/generate-card-artwork.mjs --check   # exit 1 if any is stale (run by the tests)
@@ -29,7 +31,8 @@ const SUITS = [
   ['diamond', 'diamonds'],
   ['club', 'clubs']
 ]
-const RANKS = [...Array.from({ length: 10 }, (_, i) => [String(i + 1), i + 1]), ['jack', 11], ['queen', 12], ['king', 13]]
+const PIP_RANKS = Array.from({ length: 10 }, (_, i) => i + 1)
+const COURT_RANKS = ['jack', 'queen', 'king']
 
 const VIEW_BOX = [0, 0, 169.075, 244.64]
 
@@ -149,28 +152,40 @@ async function main() {
   const root = await loadSheet()
   const idMap = collectIds(root)
 
+  /** One card of the sheet, as the source text of its DecoratedArt. */
+  const cardToTs = (sheetSuit, sheetRank) => {
+    const id = `${sheetSuit}_${sheetRank}`
+    const group = findGroupById(root, id)
+    if (!group) throw new Error(`missing card group in sheet: ${id}`)
+
+    let shapes = (group.children ?? []).map((c) => convert(c, idMap, new Set())).filter(Boolean)
+    if (group.attributes?.transform) shapes = [{ tag: 'g', transform: group.attributes.transform, children: shapes }]
+    return artToTs({ viewBox: VIEW_BOX, shapes })
+  }
+
   const files = {}
   for (const [sheetSuit, suit] of SUITS) {
-    const rankEntries = []
-    for (const [sheetRank, rank] of RANKS) {
-      const id = `${sheetSuit}_${sheetRank}`
-      const group = findGroupById(root, id)
-      if (!group) throw new Error(`missing card group in sheet: ${id}`)
-
-      let shapes = (group.children ?? []).map((c) => convert(c, idMap, new Set())).filter(Boolean)
-      if (group.attributes?.transform) shapes = [{ tag: 'g', transform: group.attributes.transform, children: shapes }]
-
-      rankEntries.push(`  ${rank}: ${artToTs({ viewBox: VIEW_BOX, shapes })},`)
-    }
-
     files[path.join(OUT_DIR, `${suit}.ts`)] = relabelColors(`${HEADER}
 // Every baked colour is a named constant from ./colors.ts, so callers can override it.
 
 import type { DecoratedArt } from '../types';
-import type { Rank } from '../../types';
+import type { PipRank } from '../../types';
 
-export const ${suit}: Record<Rank, DecoratedArt> = {
-${rankEntries.join('\n')}
+export const ${suit}: Record<PipRank, DecoratedArt> = {
+${PIP_RANKS.map((rank) => `  ${rank}: ${cardToTs(sheetSuit, rank)},`).join('\n')}
+};
+`)
+  }
+
+  for (const rank of COURT_RANKS) {
+    files[path.join(OUT_DIR, `${rank}.ts`)] = relabelColors(`${HEADER}
+// Every baked colour is a named constant from ./colors.ts, so callers can override it.
+
+import type { DecoratedArt } from '../types';
+import type { Suit } from '../../types';
+
+export const ${rank}: Record<Suit, DecoratedArt> = {
+${SUITS.map(([sheetSuit, suit]) => `  ${suit}: ${cardToTs(sheetSuit, rank)},`).join('\n')}
 };
 `)
   }
@@ -179,10 +194,11 @@ ${rankEntries.join('\n')}
   files[path.join(OUT_DIR, 'index.ts')] = `${HEADER}
 
 import type { DecoratedArt } from '../types';
-import type { Rank, Suit } from '../../types';
+import type { PipRank, Suit } from '../../types';
 ${suits.map((s) => `import { ${s} } from './${s}';`).join('\n')}
 
-export const decoratedDeck: Record<Suit, Record<Rank, DecoratedArt>> = {
+/** Ace to 10. The courts are in ./jack, ./queen and ./king, reached through src/courtArt.ts. */
+export const decoratedDeck: Record<Suit, Record<PipRank, DecoratedArt>> = {
 ${suits.map((s) => `  ${s},`).join('\n')}
 };
 `

@@ -1,7 +1,8 @@
 import React from 'react'
 import Svg, { G, Path } from 'react-native-svg'
 
-import { courtArt, CourtRank } from './artwork/court'
+import type { CourtRank } from './artwork/court'
+import { useCourtArt } from './courtArt'
 
 interface CourtFigureProps {
   rank: CourtRank
@@ -24,7 +25,9 @@ const FIGURE_WIDTH_FRACTION = 0.62
  * stutter an in-progress drag on web.
  */
 export const CourtFigure = React.memo(function CourtFigure({ rank, color, width, height }: CourtFigureProps) {
-  const art = courtArt[rank]
+  const art = useCourtArt('silhouettes')?.[rank]
+  // Still loading, on the web alone (courtArt.web.ts): the figure's own room, empty
+  if (!art) return <Svg width={width} height={height} />
   const [vx, vy, vw, vh] = art.viewBox
   const cx = vx + vw / 2
   const cy = vy + vh / 2

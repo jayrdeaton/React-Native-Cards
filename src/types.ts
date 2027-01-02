@@ -1,9 +1,13 @@
 // Core card primitives shared by every game variant.
+import type { CourtRank } from './artwork/court'
 
 export type Suit = 'clubs' | 'diamonds' | 'hearts' | 'spades'
 
 // 1 = Ace, 11 = Jack, 12 = Queen, 13 = King
 export type Rank = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13
+
+/** Ace to 10: every rank without a court figure. */
+export type PipRank = Exclude<Rank, 11 | 12 | 13>
 
 export type Color = 'red' | 'black'
 
@@ -26,6 +30,20 @@ export const SUIT_SYMBOLS: Record<Suit, string> = {
 
 export function cardColor(suit: Suit): Color {
   return suit === 'hearts' || suit === 'diamonds' ? 'red' : 'black'
+}
+
+/** The court figure a rank carries, or null for Ace to 10. */
+export function courtRankFor(rank: Rank): CourtRank | null {
+  switch (rank) {
+    case 11:
+      return 'jack'
+    case 12:
+      return 'queen'
+    case 13:
+      return 'king'
+    default:
+      return null
+  }
 }
 
 export function rankLabel(rank: Rank): string {

@@ -7,7 +7,7 @@ module.exports = [
   // colors.ts is deliberately NOT listed here - it's a real hand-written file, unlike its sibling
   // data files.
   {
-    ignores: ['src/artwork/decoratedCustom/hearts.ts', 'src/artwork/decoratedCustom/diamonds.ts', 'src/artwork/decoratedCustom/clubs.ts', 'src/artwork/decoratedCustom/spades.ts', 'src/artwork/decoratedCustom/courtFigures.ts', 'src/artwork/decoratedCustom/index.ts']
+    ignores: ['src/artwork/decoratedCustom/hearts.ts', 'src/artwork/decoratedCustom/diamonds.ts', 'src/artwork/decoratedCustom/clubs.ts', 'src/artwork/decoratedCustom/spades.ts', 'src/artwork/decoratedCustom/jack.ts', 'src/artwork/decoratedCustom/queen.ts', 'src/artwork/decoratedCustom/king.ts', 'src/artwork/decoratedCustom/courtFigures.ts', 'src/artwork/decoratedCustom/index.ts']
   },
   ...require('@infinitetoken/eslint-config/react-native')
 ]

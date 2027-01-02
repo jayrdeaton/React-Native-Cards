@@ -2,10 +2,10 @@ import React from 'react'
 import { StyleSheet, ViewStyle } from 'react-native'
 import Svg from 'react-native-svg'
 
-import { CourtRank } from './artwork/court'
+import type { CourtRank } from './artwork/court'
 import { buildColorOverrideMap, DecoratedPackColors } from './artwork/decoratedCustom/colors'
-import { courtFigures } from './artwork/decoratedCustom/courtFigures'
 import { MARGIN_FRACTION } from './CardBack'
+import { useCourtArt } from './courtArt'
 import { renderDecoratedShape } from './DecoratedShapeRenderer'
 import { Suit } from './types'
 
@@ -39,7 +39,10 @@ interface DecoratedCourtFigureProps {
  * - it can only be selectively recolored via `colorOverrides` (see DecoratedCourtFigureProps).
  */
 export const DecoratedCourtFigure = React.memo(function DecoratedCourtFigure({ suit, rank, width, height, colorOverrides }: DecoratedCourtFigureProps) {
-  const art = courtFigures[suit][rank]
+  const art = useCourtArt('figures')?.[suit][rank]
+  const idPrefix = React.useId()
+  // Still loading, on the web alone (courtArt.web.ts): the figure's own room, empty
+  if (!art) return <Svg width={width} height={height} style={styles.svg} />
   const [ax, ay, aw, ah] = art.viewBox
   const marginX = aw * MARGIN_FRACTION
   const marginY = ah * MARGIN_FRACTION
@@ -47,7 +50,6 @@ export const DecoratedCourtFigure = React.memo(function DecoratedCourtFigure({ s
   const vy = ay - marginY
   const vw = aw + marginX * 2
   const vh = ah + marginY * 2
-  const idPrefix = React.useId()
   const valueOverrides = buildColorOverrideMap(colorOverrides)
 
   return (

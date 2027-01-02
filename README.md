@@ -37,6 +37,8 @@ game can reuse it without depending on CardTastic itself.
   `'jack' | 'queen' | 'king'`, `width`, `height`), for a figure mounted and unmounted many times in
   quick succession, such as a deal animation. It bakes in the default palette only (no
   `colorOverrides`) and is rendered for cards up to 96pt wide at 3x.
+- **`loadCourtArt()`**: loads every Jack, Queen and King's art ahead of drawing one, and resolves when
+  it's there. Only the web needs it, and only sometimes: see [On the web](#on-the-web).
 - **Card vocabulary** (`types.ts`): `Suit`, `Rank`, `Color`, `Card`, plus an additive `Joker`/
   `AnyCard`/`isJoker` for games that deal jokers, and `cardColor`/`rankLabel`/`cloneCard` helpers.
   `SUITS` is `['clubs', 'diamonds', 'hearts', 'spades']` and `SUIT_SYMBOLS` maps each suit to its
@@ -87,6 +89,35 @@ palette it's handed, it doesn't own or derive one itself.
 ```bash
 npm install @tastic/cards
 ```
+
+## On the web
+
+The Jacks, Queens and Kings are nearly all of the package's weight: about 1.4 MB compressed, against
+40 KB for everything else. So on the web they aren't in the page's first script. Each of five pieces
+is fetched the first time a card that needs it is drawn:
+
+| Drawn | Fetched | Compressed |
+| --- | --- | --- |
+| A `muted` court card, or `CourtFigure` | The silhouettes | 130 KB |
+| A court card in `compact`, `numeric` or `tarot`, or `DecoratedCourtFigure` | The full-colour figures | 950 KB |
+| A Jack, Queen or King in `decorated`, or `DecoratedCardFace` | That rank, in all four suits | 100 to 110 KB each |
+
+Until it arrives the card draws everything but the figure (in `decorated`, an empty card), at its full
+size. If it can't be fetched, the card asks again every 3 seconds while it's on screen. Ace to 10,
+every card back and `DecoratedCourtFigureBitmap` never wait.
+
+Call `loadCourtArt()` before drawing a whole deck, or before a server render that makes a picture,
+which can't wait for a fetch:
+
+```tsx
+import { loadCourtArt } from '@tastic/cards'
+
+await loadCourtArt()
+```
+
+This needs a bundler that reads the `browser` export condition, picks `.web.ts` files and splits
+`import()` into scripts, as Metro does. On iPhone and Android all the art is in the app, nothing waits,
+and `loadCourtArt()` resolves at once.
 
 ## Peer dependencies
 

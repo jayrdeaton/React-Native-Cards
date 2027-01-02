@@ -31,7 +31,7 @@
 // react-dom/server, so the bitmap is pixel-derived from DecoratedCourtFigure.tsx itself and can never
 // drift from it silently - only running this script (by hand, when the art changes) can make them
 // diverge, and --check catches that in CI (via the source hash described above). The pipeline, in order:
-//   1. esbuild bundles DecoratedCourtFigure.tsx for a plain Node process: 'react-native' is aliased to
+//   1. esbuild bundles DecoratedCourtFigure.tsx (and loadCourtArt) for a plain Node process: 'react-native' is aliased to
 //      react-native-web (a devDependency only - never shipped), and resolveExtensions prefers
 //      '.web.js' so react-native-svg's real DOM-rendering implementation is picked over its native
 //      (Fabric-module-requiring) one, which would throw outside a real RN runtime.
@@ -75,10 +75,15 @@ const HEIGHT = Math.round(WIDTH * (1 / CARD_ASPECT - CORNER_ROW_FRACTION))
 const RESVG_OPTIONS = { fitTo: { mode: 'width', value: WIDTH } }
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 
+// '.web.ts' is picked for this package's own files too, and there the court art is loaded on demand (src/courtArt.web.ts): a server
+// render can't wait for it, so it's loaded first.
+const ENTRY = `export { loadCourtArt } from './src/courtArt'
+export { DecoratedCourtFigure } from './src/DecoratedCourtFigure'`
+
 function bundle() {
   execSync(
     [
-      `${path.join(ROOT, 'node_modules', '.bin', 'esbuild')} ${path.join(ROOT, 'src', 'DecoratedCourtFigure.tsx')}`,
+      path.join(ROOT, 'node_modules', '.bin', 'esbuild'),
       '--bundle --format=cjs --platform=node',
       `--outfile=${BUNDLE_FILE}`,
       '--resolve-extensions=.web.tsx,.web.ts,.web.js,.tsx,.ts,.js',
@@ -93,15 +98,16 @@ function bundle() {
       '--jsx=automatic',
       '--log-level=warning'
     ].join(' '),
-    { cwd: ROOT, stdio: 'inherit' }
+    { cwd: ROOT, input: ENTRY, stdio: ['pipe', 'inherit', 'inherit'] }
   )
 }
 
-function renderAll() {
+async function renderAll() {
   const req = createRequire(import.meta.url)
   const React = req('react')
   const { renderToStaticMarkup } = req('react-dom/server')
-  const { DecoratedCourtFigure } = req(BUNDLE_FILE)
+  const { DecoratedCourtFigure, loadCourtArt } = req(BUNDLE_FILE)
+  await loadCourtArt()
 
   const svgs = {}
   for (const suit of SUITS) {
@@ -181,7 +187,7 @@ function currentOutputs() {
 const check = process.argv.includes('--check')
 
 bundle()
-const svgs = renderAll()
+const svgs = await renderAll()
 fs.rmSync(BUNDLE_FILE, { force: true })
 const indexSource = Buffer.from(buildIndexSource(svgs), 'utf8')
 const pngNames = Object.keys(svgs).map((key) => `${key}.png`)

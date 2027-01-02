@@ -1,7 +1,7 @@
 import React from 'react'
 import { Image } from 'react-native'
 
-import { CourtRank } from './artwork/court'
+import type { CourtRank } from './artwork/court'
 import { courtBitmaps } from './artwork/courtBitmaps'
 import { Suit } from './types'
 

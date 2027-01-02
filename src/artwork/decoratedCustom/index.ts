@@ -3,13 +3,14 @@
 // Do not hand-edit; regenerate with: node scripts/generate-card-artwork.mjs
 
 import type { DecoratedArt } from '../types';
-import type { Rank, Suit } from '../../types';
+import type { PipRank, Suit } from '../../types';
 import { spades } from './spades';
 import { hearts } from './hearts';
 import { diamonds } from './diamonds';
 import { clubs } from './clubs';
 
-export const decoratedDeck: Record<Suit, Record<Rank, DecoratedArt>> = {
+/** Ace to 10. The courts are in ./jack, ./queen and ./king, reached through src/courtArt.ts. */
+export const decoratedDeck: Record<Suit, Record<PipRank, DecoratedArt>> = {
   spades,
   hearts,
   diamonds,

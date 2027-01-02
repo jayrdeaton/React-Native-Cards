@@ -6,8 +6,9 @@ import { decoratedDeck } from './artwork/decoratedCustom'
 import { buildColorOverrideMap, DecoratedPackColors } from './artwork/decoratedCustom/colors'
 import { DecoratedArt, DecoratedShape } from './artwork/types'
 import { MARGIN_FRACTION } from './CardBack'
+import { useCourtArt } from './courtArt'
 import { renderDecoratedShape } from './DecoratedShapeRenderer'
-import { Card, cardColor } from './types'
+import { Card, cardColor, courtRankFor, PipRank } from './types'
 
 // The generated data's rank-corner text glyphs are hardcoded black regardless of suit (see
 // renderDecoratedShape's `textFill` doc) - only hearts/diamonds need correcting, since black is
@@ -81,9 +82,14 @@ interface DecoratedCardFaceProps {
  * only forced to a single flat `ink` for muting, or selectively recolored via `colorOverrides`.
  */
 export const DecoratedCardFace = React.memo(function DecoratedCardFace({ card, width, height, ink, opacity, colorOverrides }: DecoratedCardFaceProps) {
-  const art = decoratedDeck[card.suit][card.rank]
-  const [vx, vy, vw, vh] = art.viewBox
+  const courtRank = courtRankFor(card.rank)
+  const courts = useCourtArt(courtRank)
   const idPrefix = React.useId()
+  const art = courtRank ? courts?.[card.suit] : decoratedDeck[card.suit][card.rank as PipRank]
+  // A court card still loading, on the web alone (courtArt.web.ts): the card's own room, empty
+  if (!art) return <Svg width={width} height={height} style={styles.svg} />
+
+  const [vx, vy, vw, vh] = art.viewBox
   const textFill = cardColor(card.suit) === 'red' ? RANK_TEXT_RED : undefined
   const valueOverrides = buildColorOverrideMap(colorOverrides)
 
